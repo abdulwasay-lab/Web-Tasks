@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>IIUI Student Email Parser</title>
+</head>
+<body>
+
+<form onsubmit="parseEmail(); return false;">
+  <h2>IIUI Student Email Parser</h2>
+
+  <div>
+    <label for="emailInput">Email</label><br>
+    <input type="text" id="emailInput" placeholder="e.g. abdulwase.bscs4977@student.iiu.edu.pk" size="50" />
+  </div>
+
+  <br>
+
+  <div>
+    <button type="submit">Extract Info</button>
+  </div>
+
+  <br>
+
+  <div id="errorMsg" style="display:none;"></div>
+
+  <div id="results" style="display:none;">
+    <div>
+      <label for="outName">Name</label><br>
+      <input type="text" id="outName" readonly size="40" />
+    </div>
+    <br>
+    <div>
+      <label for="outReg">Registration #</label><br>
+      <input type="text" id="outReg" readonly size="40" />
+    </div>
+    <br>
+    <div>
+      <label for="outDegree">Degree Title</label><br>
+      <input type="text" id="outDegree" readonly size="40" />
+    </div>
+  </div>
+</form>
+
+<script>
+const degreeMap = {
+  bscs: "BS Computer Science",
+  bsse: "BS Software Engineering",
+  bsit: "BS Information Technology",
+};
+
+function parseEmail() {
+  const raw = document.getElementById("emailInput").value.trim().toLowerCase();
+  const errEl = document.getElementById("errorMsg");
+  const resEl = document.getElementById("results");
+
+  errEl.style.display = "none";
+  resEl.style.display = "none";
+
+  if (!raw.includes("@")) {
+    showError("Invalid email format.");
+    return;
+  }
+
+  const [local, domain] = raw.split("@");
+
+  if (domain !== "student.iiu.edu.pk" && domain !== "iiu.edu.pk") {
+    showError("Invalid domain. Expected @student.iiu.edu.pk or @iiu.edu.pk");
+    return;
+  }
+
+  const parts = local.split(".");
+  const name = parts[0];
+  const rest = parts.slice(1).join("");
+
+  const Regex = rest.match(/^([a-z]+)(\d{4})$/);
+  if (!Regex) {
+    showError("Expected format: name.degreecode + 4-digit reg# (e.g. bscs4977)");
+    return;
+  }
+
+  const degreeCode = Regex[1];
+  const regNum = Regex[2];
+
+  document.getElementById("outName").value = name.charAt(0).toUpperCase() + name.slice(1);
+  document.getElementById("outReg").value = regNum;
+  document.getElementById("outDegree").value = degreeMap[degreeCode] || degreeCode.toUpperCase() + " (Unknown Program)";
+
+  resEl.style.display = "block";
+}
+
+function showError(msg) {
+  const el = document.getElementById("errorMsg");
+  el.textContent = msg;
+  el.style.display = "block";
+}
+</script>
+
+</body>
+</html>
